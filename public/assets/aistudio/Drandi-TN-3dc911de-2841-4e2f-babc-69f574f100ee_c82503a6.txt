@@ -1,0 +1,82 @@
+Drandi-TN Control Center — Android Integration
+Application: Wi-Fi Hub
+Application ID: 3dc911de-2841-4e2f-babc-69f574f100ee
+Package: 
+API: https://screenshot-perfect-replica-873.lovable.app/api/public/android/3dc911de-2841-4e2f-babc-69f574f100ee
+Events: https://screenshot-perfect-replica-873.lovable.app/api/public/android/3dc911de-2841-4e2f-babc-69f574f100ee/events
+
+IMPORTANT: Publish the platform before connecting an external APK. Use your published HTTPS origin instead of a localhost/editor address. Never put a server key, admin password or admin cookie inside an APK.
+
+REGISTRATION
+POST API with JSON {"device_ref":"a persistent random identifier of at least 16 characters", "model":"device model", "key":"activation key, if enabled"}. No Authorization on first registration. The server returns device_id and a unique token ONCE. Persist that token in Android Keystore-backed storage. A duplicate device_ref cannot re-enroll without its token. Subsequent requests require Authorization: Bearer <device token>. This token represents one device only, not an administrator.
+
+AUTHORIZATION
+GET API with device token reads current policy. POST with token revalidates the key, records verification and refreshes presence. Send a heartbeat every 60 seconds while foregrounded, not 100ms polling. Register an SSE listener with the same token for immediate app/device changes. Reconnect with bounded exponential backoff and re-fetch policy after reconnect. On any network failure, missing response or allowed=false, hide protected content and stop app services. UI changes must execute on the Android main thread. No API authorization protects code already distributed in an APK from being patched. Enforce sensitive resource access on the server as well.
+
+POLICY RESPONSE
+{allowed:boolean,reason:"allowed|blocked|disabled|invalid_key|integrity_required|update_required",ads:boolean,update:null|{title,description,url}}. Apply ads independently per device and app. On forced update show title and description and open the HTTPS update URL. Without allowed=true never open the main app.
+
+ACTIVATION
+When keys_enabled=true a valid, enabled, nonexpired key is required. Claims are transactional and serialized by key; max_users cannot be exceeded. Disabling or deleting a key revokes authorization.
+
+INTEGRITY STATUS
+Protection enabled: false
+Expected SHA-256 signing certificate: NOT CONFIGURED
+Interface definitions: []
+Each interface ID is globally unique and exactly 100 decimal digits. Digest records define expected integrity values. IMPORTANT: A reported certificate or interface hash is NOT cryptographic evidence of an untampered APK. Trusted remote attestation is NOT configured. While protection is enabled the server FAILS CLOSED (integrity_required). Do NOT claim that the Kotlin network client alone prevents APK modification. A signed Android build plus a supported hardware/Play attestation verifier must be integrated and tested before enabling protected production operation. No locally embedded server secrets.
+
+DEPENDENCIES
+implementation("com.squareup.okhttp3:okhttp:3.14.9")
+implementation("com.squareup.okhttp3:okhttp-sse:3.14.9")
+Android manifest: <uses-permission android:name="android.permission.INTERNET"/>
+Minimum supported Android API 23.
+
+LIBRARY SOURCE (Kotlin, integrate in your Android project; not a compiled AAR)
+package tn.drandi.control
+
+import okhttp3.*
+import okhttp3.sse.EventSource
+import okhttp3.sse.EventSourceListener
+import okhttp3.sse.EventSources
+import org.json.JSONObject
+import java.io.IOException
+
+/** Require HTTPS. Store device tokens using Android Keystore-backed encrypted storage. */
+class DrandiControl(private val baseUrl: String, private val appId: String) {
+    private val client = OkHttpClient.Builder().build()
+    private var events: EventSource? = null
+    private val endpoint get() = "$baseUrl/api/public/android/$appId"
+
+    fun verify(deviceRef: String, model: String, key: String, token: String?, onResult: (JSONObject) -> Unit, onDenied: () -> Unit) {
+        val payload = JSONObject().put("device_ref", deviceRef).put("model", model).put("key", key)
+        val builder = Request.Builder().url(endpoint)
+            .post(RequestBody.create(MediaType.parse("application/json"), payload.toString()))
+        if (token != null) builder.header("Authorization", "Bearer $token")
+        client.newCall(builder.build()).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) { onDenied() }
+            override fun onResponse(call: Call, response: Response) {
+                response.use {
+                    if (!it.isSuccessful) { onDenied(); return }
+                    try { onResult(JSONObject(it.body()?.string() ?: "{}")) }
+                    catch (e: Exception) { onDenied() }
+                }
+            }
+        })
+    }
+    fun listen(token: String, onResult: (JSONObject) -> Unit, onDenied: () -> Unit) {
+        events?.cancel()
+        val request = Request.Builder().url("$endpoint/events").header("Authorization", "Bearer $token").build()
+        events = EventSources.createFactory(client).newEventSource(request, object : EventSourceListener() {
+            override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
+                try { onResult(JSONObject(data)) } catch (e: Exception) { onDenied() }
+            }
+            override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) { onDenied() }
+            override fun onClosed(eventSource: EventSource) { onDenied() }
+        })
+    }
+    fun close() { events?.cancel(); events = null }
+}
+
+
+BUILD INSTRUCTIONS FOR AI STUDIO
+Build the Android interface and business logic independently. Add this client to the project; implement encrypted token persistence, 60-second foreground heartbeat, exponential SSE reconnect and a fail-closed Android UI state machine. Verify on a physical signed device. Test stop/start, block/unblock, per-device ads override, key limits and expiration, forced updates and network failure. Do not fabricate remote attestation or bypass integrity_required. This website cannot compile or sign an APK.

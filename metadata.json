@@ -1,0 +1,6 @@
+{
+  "name": "Wi-Fi Hub",
+  "description": "Smart Wi-Fi manager with real-time network balancing, custom network names, instant identity rotation, and on-device DNS ad blocking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

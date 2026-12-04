@@ -1,0 +1,296 @@
+==========================================================
+REMOTE CONTROL LINK — INSTRUCTIONS FOR GOOGLE AI STUDIO
+App name: Wi-Fi Hub
+==========================================================
+
+IMPLEMENTATION STATUS AND SECURITY LIMITS
+------------------------------------------
+This server now supports protocol 2: timed/permanent access keys, per-key device
+limits, signed device proofs, activity heartbeats, and certificate fingerprint
+comparison. Android integration below is REQUIRED; server settings alone cannot
+modify a shipped APK. Fingerprint comparison is NOT remote app attestation:
+a modified client can lie about its certificate. The shared HMAC key inside an APK
+can be extracted; do not claim invulnerable anti-tamper protection. For high-assurance
+verification add server-verified Play Integrity and server-only content operations
+as a separate integration. Never invent custom encryption or crash devices.
+
+PROTOCOL 2 — MANDATORY FOR NEW ANDROID INTEGRATIONS
+-------------------------------------------------
+Always call the existing CHECK_ENDPOINT below, use HTTPS, credentials omitted.
+Add to each request:
+  access_key: the user-entered key, or "" when no key is present;
+  certificate_sha256: SHA-256 of the actual APK signing certificate DER bytes,
+    lowercase hex, no colons; read via PackageManager SigningInfo, not a constant;
+  device_public_key: base64 DER SPKI of a P-256 public key;
+  device_signature: base64 of the 64-byte IEEE P1363 ECDSA SHA-256 signature;
+  activity: "active" only during recent foreground touches/typing (not text content),
+    otherwise "idle"; send idle on background when possible;
+  request_ts: integer Unix seconds, within 30 seconds of server time.
+Generate the device private key in Android Keystore; never export it. Sign UTF-8:
+  nonce|device_id|access_key|certificate_sha256|activity|request_ts
+Android Signature SHA256withECDSA returns ASN.1 DER: convert r and s to two
+left-zero-padded 32-byte integers and concatenate for the request. Preserve the
+same Keystore identity across app upgrades. Android uninstall normally deletes
+Keystore keys: automatic recognition after reinstall is NOT guaranteed. Do not
+use model name, IMEI, or spoofable ANDROID_ID as proof. A key at capacity rejects
+a fresh identity; the owner must issue a replacement or increase capacity.
+
+Verify signature_v2 = lowercase hex HMAC-SHA256(SIGNING_SECRET, signed_payload)
+over the EXACT received UTF-8 string, BEFORE parsing it. Use ONLY parsed
+signed_payload for decisions, and require its nonce to equal this request nonce,
+ts to be finite/fresh, correct types, known reasons, and protocol 2. Ignore
+unprotected duplicates on the outer response. Missing/invalid signature_v2 locks
+the app; never silently fall back to protocol 1 for a new integration.
+The signed payload contains nonce, allowed, reason, ts, ads and controls.
+controls: action (allow/lock/exit), key_required, signature_required,
+check_interval_ms=3000, lease_seconds=10, update (enabled/url/button_label).
+Existing protocol 1 fields remain for existing clients; the code example below
+is LEGACY ONLY and is not sufficient for the new access-key/integrity features.
+
+First launch: render a neutral splash only; no app content before verified allow.
+off/banned/integrity: disable sensitive work and finishAndRemoveTask() on Android;
+do not briefly show app content or intentionally crash the process. locked:
+show the owner-lock screen. key_invalid/key_expired/key_disabled/key_full/replay:
+block content and show the appropriate key-entry/error screen. Prompt for a key
+only when the signed controls.key_required is true. Recheck immediately after
+submitting it. Disabled key feature removes the gate after verified allow.
+Keep key entry, owner-lock, update and integrity gates implemented even when off.
+Use a single state machine: deny > key gate > forced update > content; ads only
+inside allowed content. No overlapping requests. Check every 3 seconds in the
+foreground and immediately on resume; serialize checks, bounded retry backoff.
+An allow lease lasts at most 10 seconds measured with a monotonic clock; on
+network failure lock immediately, never retain offline permission. Cancel all
+sensitive work before replacing content. Polling is automatic, not instant push;
+delivery depends on the network. Persist a key encrypted, never an allowed flag.
+Key duration starts at first successful redemption globally, not separately for
+each device. Permanent keys have no expiration; disable/delete revokes access.
+The capacity is enforced transactionally; only registered public-key identities
+can return once full, and each must sign fresh requests. Do not transmit private
+keys, admin credentials, database secrets, or typed user text.
+
+Read the certificate locally at startup/resume and retain ongoing checks. Enable
+R8/minification, protect release signing keys, use platform crypto and TLS;
+obfuscation is defense-in-depth, not a guarantee. Google Play Integrity, certificate
+pinning with rotation planning, anti-debugging and ad-tamper attestation are NOT
+implemented by this dashboard. Mere client reports cannot prove ad removal.
+The backend is request-driven and available independently of the dashboard;
+no system guarantees 100% uptime, zero latency, or zero bugs. Fail closed on outages.
+
+GOAL
+----
+Connect the app you built to my Remote Control Server so that I can control it
+remotely (run / stop / lock, force updates, enable / disable ads, ban users).
+Implement EVERYTHING below inside the existing app. Do not remove existing
+features. Do not ask me questions; just apply the changes.
+
+
+1) CONNECTION DETAILS (unique to this app — do not share)
+----------------------------------------------------------
+APP_NAME        : Wi-Fi Hub
+APP_KEY         : 25725e0ac1a34cb4baaf14bbe5a650f8
+SIGNING_SECRET  : 23284d0011c147728cf4ec7ba65ec94c0d1e7780474a45bb9c6d1547cae994d9
+CHECK_ENDPOINT  : https://pixel-perfect-replay-00421.lovable.app/api/public/app/25725e0ac1a34cb4baaf14bbe5a650f8/check
+METHOD          : POST (GET also works) — JSON in, JSON out. CORS is open.
+
+
+2) REQUEST
+----------
+POST https://pixel-perfect-replay-00421.lovable.app/api/public/app/25725e0ac1a34cb4baaf14bbe5a650f8/check
+Content-Type: application/json
+
+{
+  "device_id":   "<stable random id generated once and saved on the device>",
+  "nonce":       "<fresh random string for EVERY request (min 16 chars)>",
+  "device_name": "<phone model / browser name, optional>",
+  "platform":    "<android | ios | web, optional>",
+  "app_version": "<app version, optional>"
+}
+
+The server registers the device automatically the first time it is seen and
+updates its "last seen" time on every call.
+
+
+3) RESPONSE
+-----------
+{
+  "ok": true,
+  "allowed": true | false,
+  "reason": "ok" | "off" | "locked" | "banned",
+  "ts": 1700000000,
+  "ads":    { "enabled": true | false },
+  "update": { "enabled": true | false, "url": "https://...", "button_label": "Update now" },
+  "signature": "<hex HMAC-SHA256>"
+}
+
+reason meaning:
+  ok      -> app may run
+  off     -> app is switched off by the owner
+  locked  -> access to the app is locked by the owner
+  banned  -> THIS user/device was banned by the owner
+
+If the HTTP status is not 200, or "ok" is not true, treat it as a FAILURE.
+
+
+4) SIGNATURE VERIFICATION (mandatory — prevents fake servers)
+-------------------------------------------------------------
+signature = HMAC_SHA256(key = SIGNING_SECRET, message = 
+   nonce + "|" + (allowed ? "1" : "0") + "|" + reason + "|" + ts + "|" + (ads.enabled ? "1" : "0"))
+encoded as lowercase hex.
+
+Reject the response if:
+  - the signature does not match (compare with the nonce YOU sent in this request), or
+  - |now_seconds - ts| > 300 (replay protection).
+
+Reference implementation (TypeScript / JavaScript, Web Crypto):
+
+```ts
+const APP_KEY = "25725e0ac1a34cb4baaf14bbe5a650f8";
+const SIGNING_SECRET = "23284d0011c147728cf4ec7ba65ec94c0d1e7780474a45bb9c6d1547cae994d9";
+const CHECK_ENDPOINT = "https://pixel-perfect-replay-00421.lovable.app/api/public/app/25725e0ac1a34cb4baaf14bbe5a650f8/check";
+
+function getDeviceId(): string {
+  let id = localStorage.getItem("rc_device_id");
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem("rc_device_id", id);
+  }
+  return id;
+}
+
+async function hmacHex(secret: string, message: string) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+  return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+export type ControlState =
+  | { kind: "allowed"; adsEnabled: boolean;
+      update: { enabled: boolean; url: string; buttonLabel: string } }
+  | { kind: "blocked"; reason: "off" | "locked" | "banned" }
+  | { kind: "unreachable" };
+
+export async function checkServer(): Promise<ControlState> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const nonce = crypto.randomUUID() + crypto.randomUUID();
+    const res = await fetch(CHECK_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        device_id: getDeviceId(),
+        nonce,
+        device_name: navigator.userAgent.slice(0, 100),
+        platform: /android/i.test(navigator.userAgent) ? "android" : "web",
+        app_version: "1.0.0",
+      }),
+      signal: ctrl.signal,
+      cache: "no-store",
+    });
+    if (!res.ok) return { kind: "unreachable" };
+    const d = await res.json();
+    if (!d || d.ok !== true) return { kind: "unreachable" };
+
+    const expected = await hmacHex(SIGNING_SECRET,
+      [nonce, d.allowed ? "1" : "0", d.reason, d.ts, d.ads?.enabled ? "1" : "0"].join("|"));
+    if (expected !== d.signature) return { kind: "unreachable" };
+    if (Math.abs(Date.now() / 1000 - Number(d.ts)) > 300) return { kind: "unreachable" };
+
+    if (!d.allowed) return { kind: "blocked", reason: d.reason };
+    return {
+      kind: "allowed",
+      adsEnabled: !!d.ads?.enabled,
+      update: { enabled: !!d.update?.enabled, url: d.update?.url ?? "", buttonLabel: d.update?.button_label ?? "" },
+    };
+  } catch {
+    return { kind: "unreachable" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+```
+
+If the app is a native Android app (Kotlin / Java / Flutter / React Native),
+implement the exact same protocol with that platform's HTTP client and its
+HmacSHA256 implementation. The device_id must be a random UUID saved once in
+persistent storage (SharedPreferences / DataStore).
+
+CONNECTION TROUBLESHOOTING
+-------------------------
+Use CHECK_ENDPOINT exactly; never use the dashboard/login URL or a preview URL.
+The owner must publish the control server before external apps can connect.
+Android requires android.permission.INTERNET in AndroidManifest.xml. Use HTTPS.
+Flutter Android builds also need INTERNET in the release manifest, not only debug.
+Web builds need a secure HTTPS origin for Web Crypto; send credentials: "omit".
+Never send the admin password or database keys. No Authorization header is needed.
+Inspect the actual HTTP status and content type before parsing JSON:
+404 = unpublished server or incorrect app key/address; 400 = missing device_id/nonce;
+500 = server failure; HTML instead of JSON = wrong URL or unpublished server.
+Signature failure = incorrect SIGNING_SECRET or nonce; clock failure = device time
+differs by more than 5 minutes. Keep separate error messages for these cases;
+do not call a stopped/locked/banned response a network error. Always fail closed.
+Retry transient connection errors with bounded backoff; never start overlapping
+checks, and clear all timeout/interval handlers when the app closes.
+
+
+5) STARTUP GATE (fail-closed) — REQUIRED BEHAVIOUR
+--------------------------------------------------
+On every launch, BEFORE showing any app content:
+  a) Show a simple loading screen and call checkServer().
+  b) kind = "allowed"     -> show the app normally.
+  c) kind = "unreachable" -> DO NOT run the app. Show a full-screen "Cannot connect"
+     screen with a Retry button. On native Android, close the app after showing the
+     message (finish the activity). Never allow the app to be used offline.
+  d) kind = "blocked"     -> DO NOT run the app. Show a full-screen message:
+        off     -> close the Android task before rendering any app content.
+        locked  -> "Access to this app is locked."
+        banned  -> "You have been banned from using this app."
+     (optionally with a Retry button).
+  e) Re-run checkServer() every 3 seconds while the app is open and whenever the
+     app returns to the foreground. If the result stops being "allowed", immediately
+     replace the UI with the matching blocking screen.
+  f) Keep the app state in memory only; never cache an "allowed" answer to disk.
+  g) If the server answers, always trust the signed answer and nothing else.
+
+
+6) UPDATE MODE
+--------------
+When the result is "allowed" and update.enabled === true:
+  - Show a full-screen update screen that blocks the app (no way to dismiss).
+  - It contains ONE button whose text is exactly update.buttonLabel
+    (fall back to "Update" only if it is empty).
+  - Pressing the button opens update.url in the browser / system handler.
+  - The text of the button must always come from the server — never hardcode it.
+When update.enabled === false, do not show anything about updates.
+
+
+7) ADS (remote controlled)
+--------------------------
+Integrate ad placements in the app (banner and/or interstitial using the ad
+network already used in the app, or a simple placeholder ad slot if none exists).
+EVERY ad placement must be rendered ONLY when ads.enabled === true in the latest
+signed response. When ads.enabled === false, render no ads at all and reserve
+no empty space. The value is already combined by the server:
+  ads.enabled = app-level ads switch AND this user's ads switch.
+So the owner can turn ads on/off for all users, or for one specific user.
+
+
+8) CHECKLIST FOR YOU (AI Studio)
+--------------------------------
+[ ] Added the connection constants and the helper code from section 4
+[ ] Startup gate blocks the app until a valid signed response arrives
+[ ] Protocol 2 signature, device proof and periodic re-check every 3 s + foreground
+[ ] Blocking screens for off / locked / banned / unreachable
+[ ] Update screen with the server-provided button label and link
+[ ] All ads depend on ads.enabled
+[ ] No existing feature was removed
+
+Test it: with the owner dashboard set to "on" the app runs; set it to "off" or
+"locked" and after the next successful check the app must block (normally 3 s
+plus network time). For off, close the Android task without rendering content.
+
+==========================================================
+END OF FILE
+==========================================================

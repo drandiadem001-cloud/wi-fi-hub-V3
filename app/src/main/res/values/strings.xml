@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Wi-Fi Hub</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Wi-Fi Hub</string>
+    <string name="onboarding_subtitle">Allow location access to discover nearby Wi-Fi networks.</string>
+    <string name="onboarding_button">Continue</string>
+    <string name="onboarding_denied_hint">Location access is required to scan nearby networks.</string>
+    <string name="onboarding_open_settings">Open Settings</string>
+
+    <!-- Home -->
+    <string name="home_title">Networks</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ar">العربية</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_open_details">Open details</string>
+    <string name="cd_signal_strength">Signal strength</string>
+    <string name="wifi_off_title">Wi-Fi is Turned Off</string>
+    <string name="wifi_off_action">Turn On Wi-Fi</string>
+    <string name="permission_needed_title">Scanning Permission Required</string>
+    <string name="permission_needed_action">Allow Access</string>
+    <string name="no_networks_found">No nearby networks</string>
+    <string name="hidden_network">Hidden Network</string>
+    <string name="security_open">Open</string>
+    <string name="security_owe">OWE</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa">WPA</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa_wpa2">WPA/WPA2</string>
+    <string name="security_wpa2_wpa3">WPA2/WPA3</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_enterprise">Enterprise</string>
+    <string name="security_wpa3_enterprise">WPA3-Enterprise</string>
+    <string name="security_unknown">Unknown</string>
+    <string name="connected_label">Connected</string>
+    <string name="connecting_label">Connecting</string>
+    <string name="saved_label">Saved</string>
+
+    <!-- Connect Sheet -->
+    <string name="password_placeholder">Password</string>
+    <string name="cd_toggle_password">Toggle password visibility</string>
+    <string name="action_connect">Connect</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="error_connect_failed">Couldn\'t connect. Check the password and try again.</string>
+    <string name="error_password_required">Enter password.</string>
+
+    <!-- Network Page -->
+    <string name="action_rename_network">Rename Network</string>
+    <string name="action_change_identity">Change Identity</string>
+    <string name="action_identity_changed">Identity Changed</string>
+    <string name="action_forget_network">Forget Network</string>
+    <string name="rename_sheet_title">Rename Network</string>
+    <string name="rename_placeholder">Custom network name</string>
+    <string name="action_save">Save</string>
+
+    <!-- Settings Page -->
+    <string name="settings_title">Settings</string>
+    <string name="setting_ad_blocker">Ad Blocker</string>
+    <string name="setting_hide_wifi_icon">Hide Wi-Fi Icon</string>
+    <string name="setting_hidden_vpn_signal">VPN Signal</string>
+    <string name="setting_hidden_vpn_active">Active</string>
+    <string name="setting_hidden_vpn_starting">Starting…</string>
+    <string name="setting_hidden_dns_signal">DNS Signal</string>
+    <string name="setting_hidden_dns_active_fmt">Active · %1$s · %2$d ms</string>
+    <string name="setting_hidden_dns_active_local">Active · %1$s</string>
+    <string name="signal_pill_vpn">VPN</string>
+    <string name="signal_pill_dns_fmt">DNS · %1$s</string>
+    <string name="signal_pill_dns_ms_fmt">DNS · %1$s · %2$d ms</string>
+    <string name="setting_language">Language</string>
+
+    <!-- Remote Control Gate -->
+    <string name="gate_disabled_title">App Stopped</string>
+    <string name="gate_disabled_body">Wi-Fi Hub is currently turned off by the owner.</string>
+    <string name="gate_locked_title">Access Locked</string>
+    <string name="gate_locked_body">Access to this app is locked.</string>
+    <string name="gate_banned_body">You have been banned from using this app.</string>
+    <string name="gate_integrity_title">Verification Failed</string>
+    <string name="gate_integrity_body">App integrity verification failed. Closing app.</string>
+    <string name="gate_signature_invalid_body">Unable to verify server signature. Access is locked for your security.</string>
+    <string name="gate_replay_title">Session Verification Failed</string>
+    <string name="gate_key_title">Activation Key Required</string>
+    <string name="gate_key_subtitle">Enter a valid activation key to unlock Wi-Fi Hub.</string>
+    <string name="gate_key_placeholder">Access Key</string>
+    <string name="gate_key_action">Activate</string>
+    <string name="gate_key_invalid">Invalid access key. Check your key and try again.</string>
+    <string name="gate_key_expired">This access key has expired.</string>
+    <string name="gate_key_disabled">This access key has been disabled.</string>
+    <string name="gate_key_full">This access key has reached its maximum device limit.</string>
+    <string name="gate_key_replay">Request verification rejected due to replay protection. Retry now.</string>
+    <string name="gate_update_title">Update Required</string>
+    <string name="gate_update_default">A new version of Wi-Fi Hub is required to continue.</string>
+    <string name="gate_update_fallback_button">Update</string>
+    <string name="gate_network_title">Cannot Connect</string>
+    <string name="gate_network_body">Cannot connect to the control server. Offline use is not permitted. Check your connection and retry.</string>
+    <string name="gate_clock_skew_body">Your device clock differs from server time by more than 5 minutes. Enable automatic date &amp; time and retry.</string>
+    <string name="gate_server_unpublished_body">Control server endpoint was not found (404). Ensure the server is published.</string>
+    <string name="gate_bad_request_body">The control server rejected the request format (400).</string>
+    <string name="gate_server_error_body">The control server returned an unexpected error. Please retry shortly.</string>
+    <string name="gate_invalid_response_body">Received an invalid non-JSON response from the control server.</string>
+    <string name="gate_lease_expired_body">Your active session lease expired without a server renewal. Reconnect and retry.</string>
+    <string name="gate_retry_action">Retry</string>
+    <string name="gate_close_app_action">Close App</string>
+
+    <!-- Hotspot Sharing -->
+    <string name="hotspot_section_title">Hotspot Sharing</string>
+    <string name="hotspot_toggle_label">Hotspot</string>
+    <string name="hotspot_status_active">Active</string>
+    <string name="hotspot_name_label">Hotspot Name</string>
+    <string name="hotspot_name_placeholder">Enter hotspot name</string>
+    <string name="hotspot_security_label">Security</string>
+    <string name="hotspot_security_open">No Password</string>
+    <string name="hotspot_security_password">Password</string>
+    <string name="hotspot_password_label">Hotspot Password</string>
+    <string name="hotspot_password_placeholder">8 to 63 characters</string>
+    <string name="hotspot_save_action">Save</string>
+    <string name="hotspot_saved_notice">Saved</string>
+    <string name="hotspot_error_ssid">Enter a valid hotspot name.</string>
+    <string name="hotspot_error_password">Password must be 8 to 63 characters.</string>
+    <string name="hotspot_error_permission">Allow Nearby Wi-Fi permission to start hotspot.</string>
+    <string name="hotspot_error_incompatible">Turn off incompatible Wi-Fi mode and try again.</string>
+    <string name="hotspot_error_disallowed">Hotspot is disabled by system policy.</string>
+    <string name="hotspot_error_open_unsupported">Android requires Password mode (8 to 63 characters) to broadcast a custom hotspot name.</string>
+    <string name="hotspot_error_failed">Couldn\'t start hotspot. Turn on Wi-Fi and try again.</string>
+
+    <!-- Foreground / VPN Service -->
+    <string name="service_channel_name">Network Service</string>
+    <string name="service_notification_title">Wi-Fi Hub</string>
+    <string name="service_notification_text">Active</string>
+    <string name="dns_channel_name">DNS Signal</string>
+    <string name="dns_notification_title">DNS Active</string>
+    <string name="dns_notification_text_fmt">DNS Active · %1$s</string>
+    <string name="dns_notification_text_ms_fmt">DNS Active · %1$s · %2$d ms</string>
+    <string name="vpn_channel_name">Ad Blocker Tunnel</string>
+    <string name="vpn_notification_text">Tunnel Active</string>
+</resources>

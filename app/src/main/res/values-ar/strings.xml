@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Onboarding -->
+    <string name="onboarding_title">Wi-Fi Hub</string>
+    <string name="onboarding_subtitle">اسمح بالوصول إلى الموقع لاكتشاف شبكات الواي فاي القريبة.</string>
+    <string name="onboarding_button">متابعة</string>
+    <string name="onboarding_denied_hint">إذن الموقع مطلوب للبحث عن الشبكات القريبة.</string>
+    <string name="onboarding_open_settings">فتح الإعدادات</string>
+
+    <!-- Home -->
+    <string name="home_title">الشبكات</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ar">العربية</string>
+    <string name="cd_settings">الإعدادات</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_open_details">فتح التفاصيل</string>
+    <string name="cd_signal_strength">قوة الإشارة</string>
+    <string name="wifi_off_title">الواي فاي متوقف</string>
+    <string name="wifi_off_action">تشغيل الواي فاي</string>
+    <string name="permission_needed_title">إذن البحث مطلوب</string>
+    <string name="permission_needed_action">السماح بالوصول</string>
+    <string name="no_networks_found">لا توجد شبكات قريبة</string>
+    <string name="hidden_network">شبكة مخفية</string>
+    <string name="security_open">مفتوحة</string>
+    <string name="security_owe">OWE</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa">WPA</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa_wpa2">WPA/WPA2</string>
+    <string name="security_wpa2_wpa3">WPA2/WPA3</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_enterprise">مؤسسات</string>
+    <string name="security_wpa3_enterprise">WPA3-مؤسسات</string>
+    <string name="security_unknown">غير معروف</string>
+    <string name="connected_label">متصل</string>
+    <string name="connecting_label">جارٍ الاتصال</string>
+    <string name="saved_label">محفوظة</string>
+
+    <!-- Connect Sheet -->
+    <string name="password_placeholder">كلمة المرور</string>
+    <string name="cd_toggle_password">إظهار أو إخفاء كلمة المرور</string>
+    <string name="action_connect">اتصال</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="error_connect_failed">تعذر الاتصال. تحقق من كلمة المرور وحاول مرة أخرى.</string>
+    <string name="error_password_required">أدخل كلمة المرور.</string>
+
+    <!-- Network Page -->
+    <string name="action_rename_network">إعادة تسمية الشبكة</string>
+    <string name="action_change_identity">تغيير الهوية</string>
+    <string name="action_identity_changed">تم تغيير الهوية</string>
+    <string name="action_forget_network">نسيان الشبكة</string>
+    <string name="rename_sheet_title">إعادة تسمية الشبكة</string>
+    <string name="rename_placeholder">اسم مخصص للشبكة</string>
+    <string name="action_save">حفظ</string>
+
+    <!-- Settings Page -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="setting_ad_blocker">حظر الإعلانات</string>
+    <string name="setting_hide_wifi_icon">إخفاء إشارة الواي فاي</string>
+    <string name="setting_hidden_vpn_signal">إشارة VPN</string>
+    <string name="setting_hidden_vpn_active">نشط</string>
+    <string name="setting_hidden_vpn_starting">جارٍ التشغيل…</string>
+    <string name="setting_hidden_dns_signal">إشارة DNS</string>
+    <string name="setting_hidden_dns_active_fmt">نشط · %1$s · %2$d مللي ث</string>
+    <string name="setting_hidden_dns_active_local">نشط · %1$s</string>
+    <string name="signal_pill_vpn">VPN</string>
+    <string name="signal_pill_dns_fmt">DNS · %1$s</string>
+    <string name="signal_pill_dns_ms_fmt">DNS · %1$s · %2$d مللي ث</string>
+    <string name="setting_language">اللغة</string>
+
+    <!-- Remote Control Gate -->
+    <string name="gate_disabled_title">التطبيق متوقف</string>
+    <string name="gate_disabled_body">تم إيقاف Wi-Fi Hub حالياً من المالك.</string>
+    <string name="gate_locked_title">الوصول مقفل</string>
+    <string name="gate_locked_body">تم قفل الوصول إلى هذا التطبيق.</string>
+    <string name="gate_banned_body">تم حظرك من استخدام هذا التطبيق.</string>
+    <string name="gate_integrity_title">فشل التحقق</string>
+    <string name="gate_integrity_body">فشل التحقق من سلامة التطبيق. سيتم إغلاق التطبيق.</string>
+    <string name="gate_signature_invalid_body">تعذر التحقق من توقيع الخادم. تم قفل الوصول لحمايتك.</string>
+    <string name="gate_replay_title">فشل تحقق الجلسة</string>
+    <string name="gate_key_title">مفتاح التفعيل مطلوب</string>
+    <string name="gate_key_subtitle">أدخل مفتاح تفعيل صالحاً لفتح Wi-Fi Hub.</string>
+    <string name="gate_key_placeholder">مفتاح التفعيل</string>
+    <string name="gate_key_action">تفعيل</string>
+    <string name="gate_key_invalid">مفتاح التفعيل غير صالح. تحقق من المفتاح وحاول مرة أخرى.</string>
+    <string name="gate_key_expired">انتهت صلاحية مفتاح التفعيل.</string>
+    <string name="gate_key_disabled">تم تعطيل مفتاح التفعيل هذا.</string>
+    <string name="gate_key_full">وصل مفتاح التفعيل إلى الحد الأقصى للأجهزة.</string>
+    <string name="gate_key_replay">تم رفض الطلب لحماية إعادة الإرسال. أعد المحاولة الآن.</string>
+    <string name="gate_update_title">تحديث إجباري مطلوب</string>
+    <string name="gate_update_default">يتطلب متابعة الاستخدام تحديث التطبيق إلى الإصدار الجديد.</string>
+    <string name="gate_update_fallback_button">تحديث</string>
+    <string name="gate_network_title">تعذر الاتصال</string>
+    <string name="gate_network_body">تعذر الاتصال بخادم التحكم. لا يُسمح بالاستخدام دون اتصال. تحقق من الإنترنت وأعد المحاولة.</string>
+    <string name="gate_clock_skew_body">يختلف وقت جهازك عن وقت الخادم بأكثر من 5 دقائق. فعّل الوقت التلقائي وأعد المحاولة.</string>
+    <string name="gate_server_unpublished_body">لم يتم العثور على نقطة خادم التحكم (404). تأكد من نشر الخادم.</string>
+    <string name="gate_bad_request_body">رفض خادم التحكم صيغة الطلب (400).</string>
+    <string name="gate_server_error_body">أرجع خادم التحكم خطأً غير متوقع. أعد المحاولة بعد قليل.</string>
+    <string name="gate_invalid_response_body">تم استلام استجابة غير صالحة وليست بصيغة JSON من خادم التحكم.</string>
+    <string name="gate_lease_expired_body">انتهت مهلة تصريح الجلسة دون تجديد من الخادم. أعد الاتصال وحاول مجدداً.</string>
+    <string name="gate_retry_action">إعادة المحاولة</string>
+    <string name="gate_close_app_action">إغلاق التطبيق</string>
+
+    <!-- Hotspot Sharing -->
+    <string name="hotspot_section_title">نقطة الاتصال (بارتاج)</string>
+    <string name="hotspot_toggle_label">نقطة الاتصال</string>
+    <string name="hotspot_status_active">نشطة</string>
+    <string name="hotspot_name_label">اسم نقطة الاتصال</string>
+    <string name="hotspot_name_placeholder">أدخل اسم نقطة الاتصال</string>
+    <string name="hotspot_security_label">نوع الحماية</string>
+    <string name="hotspot_security_open">بدون كلمة مرور</string>
+    <string name="hotspot_security_password">بكلمة مرور</string>
+    <string name="hotspot_password_label">كلمة مرور نقطة الاتصال</string>
+    <string name="hotspot_password_placeholder">من 8 إلى 63 حرفاً</string>
+    <string name="hotspot_save_action">حفظ</string>
+    <string name="hotspot_saved_notice">تم الحفظ</string>
+    <string name="hotspot_error_ssid">أدخل اسماً صالحاً لنقطة الاتصال.</string>
+    <string name="hotspot_error_password">يجب أن تكون كلمة المرور بين 8 و63 حرفاً.</string>
+    <string name="hotspot_error_permission">اسمح بإذن أجهزة الواي فاي القريبة لتشغيل نقطة الاتصال.</string>
+    <string name="hotspot_error_incompatible">أوقف وضع الواي فاي المتعارض وحاول مرة أخرى.</string>
+    <string name="hotspot_error_disallowed">نقطة الاتصال مقيدة من إعدادات النظام.</string>
+    <string name="hotspot_error_open_unsupported">يتطلب نظام أندرويد اختيار «بكلمة مرور» (8 أحرف فأكثر) لبث نقطة الاتصال بالاسم المخصص.</string>
+    <string name="hotspot_error_failed">تعذر تشغيل نقطة الاتصال. تأكد من تشغيل الواي فاي وحاول مرة أخرى.</string>
+
+    <!-- Foreground / VPN Service -->
+    <string name="service_channel_name">خدمة الشبكة</string>
+    <string name="service_notification_title">Wi-Fi Hub</string>
+    <string name="service_notification_text">نشط</string>
+    <string name="dns_channel_name">إشارة DNS</string>
+    <string name="dns_notification_title">إشارة DNS نشطة</string>
+    <string name="dns_notification_text_fmt">DNS نشط · %1$s</string>
+    <string name="dns_notification_text_ms_fmt">DNS نشط · %1$s · %2$d مللي ث</string>
+    <string name="vpn_channel_name">نفق حظر الإعلانات</string>
+    <string name="vpn_notification_text">النفق نشط</string>
+</resources>
